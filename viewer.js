@@ -18,7 +18,9 @@ function enterState(state) {
 }
 async function download(url, options = {}) {
   if (url.origin !== origin) throw Error('origin')
-  const result = await fetch(url, {redirect: 'error', credentials: 'omit', ...options})
+  const init = {redirect: 'error', credentials: 'omit', ...options}
+  if (!init.signal) init.signal = AbortSignal.timeout(35000)
+  const result = await fetch(url, init)
   if (!result.ok) throw Error('request')
   return result
 }
@@ -61,7 +63,7 @@ function reply(e) {
     port.postMessage({status, bytes}, bytes ? [bytes] : [])
     port.close()
   }
-  if (!current || e.source !== worker?.active) return send(423)
+  if (!current || e.source !== worker?.active || e.data.edition !== current.id) return send(423)
   const path = e.data.path
   if (typeof path !== 'string' || !Object.hasOwn(current.files, path)) return send(404)
   const abort = new AbortController()
@@ -79,13 +81,17 @@ async function connect() {
   const instance = await navigator.serviceWorker.register(new URL('play/worker.js', root), {
     scope: new URL('play/', root).href, updateViaCache: 'none'
   })
-  if (!instance.active) {
+  if (!instance.active || instance.installing || instance.waiting) {
     const pending = instance.installing || instance.waiting
     if (!pending) throw Error('worker')
     await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(Error('worker')), 35000)
       const check = () => {
-        if (pending.state === 'activated') resolve()
-        else if (pending.state === 'redundant') reject(Error('worker'))
+        if (pending.state === 'activated' || pending.state === 'redundant') {
+          clearTimeout(timeout)
+          if (pending.state === 'activated') resolve()
+          else reject(Error('worker'))
+        }
       }
       pending.addEventListener('statechange', check)
       check()
@@ -93,35 +99,58 @@ async function connect() {
   }
   worker = instance
 }
-async function launch(session) {
-  await connect()
+function clientPath() {
+  const {port1, port2} = new MessageChannel()
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      port1.close()
+      reject(Error('worker'))
+    }, 6000)
+    port1.onmessage = e => {
+      clearTimeout(timer)
+      port1.close()
+      if (/^[\w-]{8,80}$/.test(e.data)) resolve(e.data)
+      else reject(Error('worker'))
+    }
+    worker.active.postMessage('preview-client', [port2])
+  })
+}
+function launch(session, client) {
+  const target = new URL('play/v2/' + client + '/' + session.id + '/index.html', root)
+  const q = new URLSearchParams(location.search).get('quality')
+  if (['low', 'standard', 'high'].includes(q)) target.searchParams.set('quality', q)
+  target.hash = location.hash
   total = 0
   current = session
   controller?.abort()
   controller = new AbortController()
+  const {signal} = controller
   const frame = $('play')
+  const recover = () => {
+    controller.abort()
+    current = null
+    frame.hidden = true
+    frame.src = 'about:blank'
+    $('gate').hidden = false
+    enterState(false)
+    msg('这一页没有载入成功。请检查网络并重新选择钥匙。', true)
+  }
+  const deadline = setTimeout(recover, 90000)
+  signal.addEventListener('abort', () => clearTimeout(deadline), {once: true})
   frame.addEventListener('load', () => {
-    if (!frame.contentDocument?.querySelector('#world')) {
-      current = null
-      frame.hidden = true
-      $('gate').hidden = false
-      enterState(false)
-      msg('这一页没有载入成功，请刷新后重新打开。', true)
-      return
-    }
+    clearTimeout(deadline)
+    if (!frame.contentDocument?.querySelector('#world')) return recover()
     $('gate').hidden = true
-    frame.hidden = false
     enterState(false)
     frame.focus()
     frame.contentWindow.addEventListener('hashchange', () => {
       history.replaceState(null, '', location.pathname + location.search + frame.contentWindow.location.hash)
-    }, {signal: controller.signal})
+    }, {signal})
     frame.contentWindow.dispatchEvent(new Event('resize'))
-  }, {once: true, signal: controller.signal})
+  }, {once: true, signal})
   msg('正在打开校园…')
-  // Keep a real viewport even while the loading screen covers it.
   frame.hidden = false
-  frame.src = new URL('play/index.html' + location.hash, root)
+  frame.src = target.href
 }
 async function unlock(secret) {
   if (busy || !supported) return
@@ -134,7 +163,8 @@ async function unlock(secret) {
     raw.fill(0)
     const id = await latest()
     const session = await openLibrary(key, id)
-    await launch(session)
+    await connect()
+    launch(session, await clientPath())
   } catch (err) {
     current = null
     enterState(false)
@@ -190,14 +220,20 @@ document.addEventListener('visibilitychange', async () => {
 })
 $('update').onclick = async () => {
   if (!current || busy) return
+  busy = true
+  $('update').disabled = true
   try {
     const next = await openLibrary(current.key, await latest())
+    const client = await clientPath()
     if (!confirm('切换版本会重新载入校园。请先保存当前进度。现在切换吗？')) return
     $('update').hidden = true
     enterState(true)
     $('gate').hidden = false
-    await launch(next)
+    launch(next, client)
   } catch {
     $('update').textContent = '更新未成功，点此重试'
+  } finally {
+    if ($('gate').hidden) busy = false
+    $('update').disabled = false
   }
 }
