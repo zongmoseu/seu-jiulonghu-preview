@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>九龙湖漫游 · 开发预览</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<main id="gate">
+ <div class="stage">
+  <header><span class="seal" aria-hidden="true">湖</span><span>校园漫游</span><span class="rule"></span><small>开发预览</small></header>
+  <section>
+   <p class="kicker" lang="en">JIULONGHU</p>
+   <h1>回九龙湖走走</h1>
+   <p class="lead">打开预览，沿着湖边出发。</p>
+   <button id="pick" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L3 18v3h4v-3h3v-2z"/><circle cx="16" cy="7" r="1"/></svg>
+    选择预览钥匙
+   </button>
+   <input type="file" accept=".txt,text/plain" id="file" hidden>
+   <div class="alt"><span>也可将钥匙文件拖到页面，或</span><button type="button" id="manual" aria-controls="form" aria-expanded="false">粘贴钥匙</button></div>
+   <form id="form" autocomplete="off" hidden>
+    <input id="secret" type="password" aria-label="预览钥匙" placeholder="粘贴文件中的一行文字" maxlength="96" spellcheck="false" autocapitalize="none" autocomplete="off">
+    <button id="enter" type="submit">进入</button>
+   </form>
+   <progress id="progress" aria-label="正在解锁" hidden></progress>
+   <p role="status" id="note">钥匙仅在本页内存中使用，关闭后需重新选择。</p>
+   <noscript>请启用 JavaScript 后再次打开。</noscript>
+  </section>
+  <footer>私人试玩<span></span>非官方校园模型</footer>
+ </div>
+ <div class="landscape" aria-hidden="true">
+  <svg viewBox="0 0 980 900" preserveAspectRatio="xMidYMid slice">
+   <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+     <stop stop-color="#abcdca"/><stop offset=".49" stop-color="#f3e5c6"/><stop offset=".65" stop-color="#edcc9f"/><stop offset="1" stop-color="#7caca7"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".16" y2="1"><stop stop-color="#e5d3b2"/><stop offset=".38" stop-color="#9abcd0"/><stop offset="1" stop-color="#286460"/></linearGradient>
+    <linearGradient id="light" x2="0" y2="1"><stop stop-color="#f9edc5" stop-opacity=".96"/><stop offset="1" stop-color="#f5d799" stop-opacity="0"/></linearGradient>
+    <pattern id="windows" width="29" height="48" patternUnits="userSpaceOnUse"><rect width="22" height="41" fill="#457472"/><path d="M0 7H22M11 7V41" stroke="#94a69a" stroke-width="2"/></pattern>
+    <pattern id="lines" width="200" height="80" patternUnits="userSpaceOnUse"><path d="M5 2h90M117 9h43M61 25h53M119 48h76M27 55h60M16 68h148M109 31h51" stroke="#f7f6de" stroke-width="1.5" opacity=".36"/></pattern>
+    <pattern id="grain" width="120" height="120" patternUnits="userSpaceOnUse"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".77" numOctaves="3" stitchTiles="stitch"/></filter><path fill="white" filter="url(#n)" opacity=".14" d="M0 0h120v120H0z"/></pattern>
+    <g id="pine">
+     <path d="M-1 4L0-129 2 4M0-10L-10-38 0-16 11-42 1-10" fill="currentColor"/>
+     <path d="M0-134L-9-102 -4-105 -15-79 -8-82 -19-59 -13-62 -23-40 -14-42 -22-29 -7-32 -2-28 9-32 24-30 16-44 22-42 12-65 18-60 8-82 13-81 5-105 8-103z" fill="currentColor"/>
+    </g>
+    <g id="grove" fill="currentColor">
+     <use href="#pine" transform="translate(0) scale(.74)"/><use href="#pine" x="18"/><use href="#pine" transform="translate(45) scale(.89)"/><use href="#pine" transform="translate(60) scale(.64)"/><use href="#pine" transform="translate(95) scale(1.13)"/><use href="#pine" transform="translate(120) scale(.89)"/><use href="#pine" transform="translate(143) scale(.65)"/>
+     <path d="M-25 0Q-12-32 8-25Q23-48 53-25Q68-42 88-20Q121-40 136-20Q160-22 174 0Z"/>
+    </g>
+    <g id="shore">
+     <path d="M0 603L0 490 78 468 93 477 187 441 207 450 311 430 441 489 584 439 703 447 851 394 946 420 980 409V603Z" fill="#9caea0"/>
+     <g color="#819989"><use href="#grove" transform="translate(11 556) scale(1.1 .7)"/><use href="#grove" transform="translate(185 557) scale(1.2 .66)"/><use href="#grove" transform="translate(761 563) scale(1.53 .71)"/></g>
+     <path d="M-5 606V517H155V505H380V593H708V499H947V507H995V606Z" fill="#8c8470"/>
+     <path d="M145 606V485H375V370H735V489H950V606Z" fill="#c8b590"/>
+     <path d="M374 370V585L297 603V405Z" fill="#658681"/>
+     <path d="M297 405L376 368H735L661 405Z" fill="#f9e1b4"/>
+     <path fill="url(#windows)" d="M395 410H713V585H395ZM160 506H290V590H160ZM746 503H939V590H746Z"/>
+     <path stroke="#f3d6a7" stroke-width="11" d="M386 409H723M385 561H731M156 502H297M740 501H947"/>
+     <path d="M506 558V434H603V558M401 409V549M704 409V549" fill="#56827b" stroke="#e3c99e" stroke-width="13"/>
+     <path d="M512 457H596V554H512Z" fill="#376663"/>
+     <path d="M520 460V555M544 460V555M566 460V555M587 460V555M512 513H596" stroke="#8ba698" stroke-width="3"/>
+     <g color="#426960"><use href="#grove" x="6" y="587"/><use href="#grove" transform="translate(186 587) scale(.9 .55)"/><use href="#grove" transform="translate(342 584) scale(.97 .4)"/><use href="#grove" transform="translate(634 589) scale(.85 .56)"/><use href="#grove" transform="translate(795 590) scale(1.32 1.43)"/></g>
+     <path d="M0 579L148 572 210 579 246 573 484 578 514 557H597L631 577 769 579 882 572 980 580V606H0Z" fill="#315e55"/>
+     <path stroke="#f2d3a3" stroke-width="3" d="M434 591H660M459 584H648M483 577H637M495 570H622M506 563H603"/>
+     <path stroke="#224a47" stroke-width="7" d="M0 603H981"/>
+    </g>
+   </defs>
+   <rect width="980" height="900" fill="url(#sky)"/>
+   <circle cx="267" cy="311" r="76" fill="#fff3ca"/>
+   <path d="M490 203q16-18 32 0q11-20 29-18m40-31q13-10 21 0q13-15 23-12m-177 36q6-5 13 0q9-10 15-8" stroke="#46665f" fill="none" stroke-width="2.3"/>
+   <rect y="602" width="980" height="298" fill="url(#lake)"/>
+   <use href="#shore" transform="translate(0 1030) scale(1 -.70)" opacity=".49"/>
+   <use href="#shore"/>
+   <path d="M214 609H319L415 882H116Z" fill="url(#light)" opacity=".84"/>
+   <rect y="609" width="980" height="291" fill="url(#lines)"/>
+   <rect width="980" height="900" fill="url(#grain)"/>
+  </svg>
+ </div>
+</main>
+<iframe id="play" title="校园漫游" allow="fullscreen; autoplay; gamepad" hidden></iframe>
+<button id="update" hidden>有新预览 · 保存后切换</button>
+</body></html>
